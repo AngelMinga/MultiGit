@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.25.3
+
+- **Smart Checkout no pierde tus cambios en silencio**: si el checkout fallaba y además no se podían
+  devolver tus cambios locales, solo se veía el primer error y los cambios se quedaban en un stash sin
+  aviso. Ahora el mensaje dice en qué stash están.
+- **Errores en el canal MultiGit**: cuando una vista no puede leer un repo (Changes, Ramas, Stashes, Git
+  Log, Conflicts…) sigue mostrando lo demás, pero el motivo queda en *View → Output → MultiGit* en vez de
+  perderse.
+- **Alto contraste claro**: el resaltado del merge y del diff, sus fondos y las casillas de Changes usaban
+  los colores del tema oscuro sobre fondo blanco; ahora usan los del tema claro.
+- **Windows**: al generar el mensaje con Claude ya no se guardan editores de archivos de otra unidad
+  (D:\ con el repo en C:\).
+- **Merge…**: la lista de ramas se ordena por nombre.
+- Las vistas del panel liberan sus suscripciones al recrearse (antes se acumulaban).
+
 ## 0.25.2
 
 - **Scroll en Changes, Pull y la barra Proyecto**: con muchos archivos la lista de Changes no se podía
