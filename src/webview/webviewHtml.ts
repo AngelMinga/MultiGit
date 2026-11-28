@@ -63,3 +63,22 @@ export function onWebviewMessage(webview: vscode.Webview, handler: (message: Web
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
+
+/**
+ * Suscripciones de una vista webview del panel: se liberan cuando VS Code la cierra (al moverla o
+ * recrearla se llama otra vez a `resolveWebviewView`; sin esto se acumulaban). `onDispose` limpia el
+ * estado del proveedor. Devuelve un Disposable para liberarlas también al desactivar la extensión.
+ */
+export function viewSubscriptions(view: vscode.WebviewView, subscriptions: vscode.Disposable[], onDispose: () => void): vscode.Disposable {
+  const all: vscode.Disposable[] = [...subscriptions];
+  const release = new vscode.Disposable(() => {
+    for (const d of all.splice(0)) d.dispose();
+  });
+  all.push(
+    view.onDidDispose(() => {
+      onDispose();
+      release.dispose();
+    }),
+  );
+  return release;
+}

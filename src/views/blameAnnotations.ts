@@ -2,6 +2,7 @@
 // con el fondo más intenso cuanto más reciente. Al pasar el ratón: el commit, y enlaces a Show in Git Log,
 // Show Diff, Annotate Previous Revision y Copy hash. Se actualiza al editar (blame del texto sin guardar).
 import * as path from 'node:path';
+import { isWithin } from '../git/paths';
 import * as vscode from 'vscode';
 import { ageLevels, parseBlame, shortAuthor, UNCOMMITTED, type BlameLine } from '../git/blame';
 import { GitContentProvider, openCommitFileDiff } from '../git/GitContentProvider';
@@ -191,10 +192,7 @@ export class BlameAnnotations implements vscode.Disposable {
     }
     if (uri.scheme !== 'file') return undefined;
     const repo = this.manager.allRepos
-      .filter((r) => {
-        const rel = path.relative(r.root, uri.fsPath);
-        return !rel.startsWith('..') && !path.isAbsolute(rel);
-      })
+      .filter((r) => isWithin(r.root, uri.fsPath))
       .sort((a, b) => b.root.length - a.root.length)[0];
     return repo ? { repo, rel: path.relative(repo.root, uri.fsPath).split(path.sep).join('/') } : undefined;
   }

@@ -3,6 +3,7 @@
 // diff multi-repo.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { isWithin } from '../git/paths';
 import * as vscode from 'vscode';
 import { commitSection, parseRecentCommits, RECENT_COMMITS, suggest, type ClientSettings, type SuggestRequest } from '../ai/client';
 import { git } from '../ai/diff';
@@ -163,7 +164,7 @@ export async function generateCommitMessage(settings: ClaudeSettings, req: Gener
 /** El diff de lo no guardado se lee del disco: guarda primero los editores modificados de esos repos. */
 async function saveDirtyEditors(roots: readonly string[]): Promise<void> {
   const inRepos = (doc: vscode.TextDocument) =>
-    doc.isDirty && doc.uri.scheme === 'file' && roots.some((root) => !path.relative(root, doc.uri.fsPath).startsWith('..'));
+    doc.isDirty && doc.uri.scheme === 'file' && roots.some((root) => isWithin(root, doc.uri.fsPath));
   await Promise.all(vscode.workspace.textDocuments.filter(inRepos).map((doc) => doc.save()));
 }
 

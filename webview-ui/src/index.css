@@ -1760,30 +1760,47 @@ body.vscode-light .merge .hljs-literal,
 body.vscode-light .merge .hljs-built_in,
 body.vscode-light .merge .hljs-meta,
 body.vscode-light .merge .hljs-tag,
-body.vscode-light .merge .hljs-name {
+body.vscode-light .merge .hljs-name,
+body.vscode-high-contrast-light .merge .hljs-keyword,
+body.vscode-high-contrast-light .merge .hljs-literal,
+body.vscode-high-contrast-light .merge .hljs-built_in,
+body.vscode-high-contrast-light .merge .hljs-meta,
+body.vscode-high-contrast-light .merge .hljs-tag,
+body.vscode-high-contrast-light .merge .hljs-name {
   color: #0000ff;
 }
 body.vscode-light .merge .hljs-string,
-body.vscode-light .merge .hljs-template-string {
+body.vscode-light .merge .hljs-template-string,
+body.vscode-high-contrast-light .merge .hljs-string,
+body.vscode-high-contrast-light .merge .hljs-template-string {
   color: #a31515;
 }
-body.vscode-light .merge .hljs-number {
+body.vscode-light .merge .hljs-number,
+body.vscode-high-contrast-light .merge .hljs-number {
   color: #098658;
 }
-body.vscode-light .merge .hljs-comment {
+body.vscode-light .merge .hljs-comment,
+body.vscode-high-contrast-light .merge .hljs-comment {
   color: #008000;
 }
-body.vscode-light .merge .hljs-title.function_ {
+body.vscode-light .merge .hljs-title.function_,
+body.vscode-high-contrast-light .merge .hljs-title.function_ {
   color: #795e26;
 }
 body.vscode-light .merge .hljs-title.class_,
-body.vscode-light .merge .hljs-type {
+body.vscode-light .merge .hljs-type,
+body.vscode-high-contrast-light .merge .hljs-title.class_,
+body.vscode-high-contrast-light .merge .hljs-type {
   color: #267f99;
 }
 body.vscode-light .merge .hljs-attr,
 body.vscode-light .merge .hljs-variable,
 body.vscode-light .merge .hljs-property,
-body.vscode-light .merge .hljs-params {
+body.vscode-light .merge .hljs-params,
+body.vscode-high-contrast-light .merge .hljs-attr,
+body.vscode-high-contrast-light .merge .hljs-variable,
+body.vscode-high-contrast-light .merge .hljs-property,
+body.vscode-high-contrast-light .merge .hljs-params {
   color: #001080;
 }
 
@@ -1808,7 +1825,8 @@ body.vscode-light .merge .hljs-params {
 .mg-conflict:not(.mg-done) .mg-word {
   background: rgba(255, 120, 120, 0.4);
 }
-body.vscode-light .mg-word {
+body.vscode-light .mg-word,
+body.vscode-high-contrast-light .mg-word {
   background: rgba(40, 100, 220, 0.25);
 }
 
@@ -2016,7 +2034,8 @@ body:has(.changes-empty) {
   height: 100%;
   overflow: auto;
 }
-body.vscode-light .changes {
+body.vscode-light .changes,
+body.vscode-high-contrast-light .changes {
   --mg-check-border: #a9adb5;
 }
 .changes-row {
@@ -2258,7 +2277,8 @@ body.resizing * {
   --mg-insert-edge: #3f6b4b;
   --mg-done: transparent;
 }
-body.vscode-light .merge {
+body.vscode-light .merge,
+body.vscode-high-contrast-light .merge {
   --mg-conflict: #fde3df;
   --mg-conflict-edge: #f0a49a;
   --mg-conflict-word: rgba(220, 70, 60, 0.22);
@@ -2344,7 +2364,8 @@ body.vscode-light .merge {
   --mg-insert: rgba(90, 200, 120, 0.075);
   --mg-insert-edge: rgba(100, 200, 130, 0.45);
 }
-body.vscode-light .merge {
+body.vscode-light .merge,
+body.vscode-high-contrast-light .merge {
   --mg-conflict: rgba(230, 60, 40, 0.06);
   --mg-conflict-edge: rgba(220, 70, 60, 0.45);
   --mg-conflict-word: rgba(220, 70, 60, 0.2);

@@ -21,7 +21,7 @@ import {
 } from './claudeCommit';
 import type { RepoSelection } from '../ai/multiRepoDiff';
 import type { CommitState, WebviewMessage } from '../webview/protocol';
-import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from '../webview/webviewHtml';
+import { onWebviewMessage, postToWebview, renderWebviewHtml, viewSubscriptions, webviewOptions } from '../webview/webviewHtml';
 import type { ChangesActions } from './changesActions';
 import type { ChangesTree } from './ChangesTree';
 import { runInRepos } from '../git/MultiRepoRunner';
@@ -40,6 +40,8 @@ export class CommitView implements vscode.WebviewViewProvider, vscode.Disposable
   /** Último mensaje que escribió Claude: si el usuario vuelve a pedir, se pide uno distinto. */
   private lastSuggestion: string | null = null;
   private readonly disposables: vscode.Disposable[] = [];
+  /** Suscripciones de la vista actual (se liberan al cerrarse). */
+  private viewSubs: vscode.Disposable | undefined;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -150,12 +152,10 @@ export class CommitView implements vscode.WebviewViewProvider, vscode.Disposable
     this.view = view;
     view.webview.options = webviewOptions(this.extensionUri);
     view.webview.html = renderWebviewHtml(view.webview, this.extensionUri, 'commit', 'Commit');
-    this.disposables.push(
-      onWebviewMessage(view.webview, (m) => void this.onMessage(m)),
-      view.onDidDispose(() => {
-        this.view = undefined;
-      }),
-    );
+    this.viewSubs?.dispose();
+    this.viewSubs = viewSubscriptions(view, [onWebviewMessage(view.webview, (m) => void this.onMessage(m))], () => {
+      this.view = undefined;
+    });
   }
 
   /** Mensaje a poner en la caja cuando el webview esté listo. */
@@ -374,6 +374,7 @@ export class CommitView implements vscode.WebviewViewProvider, vscode.Disposable
   }
 
   dispose(): void {
+    this.viewSubs?.dispose();
     for (const d of this.disposables) d.dispose();
   }
 }

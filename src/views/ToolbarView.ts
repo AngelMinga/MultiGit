@@ -5,7 +5,7 @@ import { summarizeBranches, sumCounters } from '../git/branchSummary';
 import { preferredColorIndex } from '../git/repoColor';
 import type { RepoManager } from '../git/RepoManager';
 import type { ToolbarState, WebviewMessage } from '../webview/protocol';
-import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from '../webview/webviewHtml';
+import { onWebviewMessage, postToWebview, renderWebviewHtml, viewSubscriptions, webviewOptions } from '../webview/webviewHtml';
 import { t } from '../i18n';
 
 const COMMANDS = {
@@ -21,6 +21,8 @@ export class ToolbarView implements vscode.WebviewViewProvider, vscode.Disposabl
   private view: vscode.WebviewView | undefined;
   private ready = false;
   private readonly disposables: vscode.Disposable[] = [];
+  /** Suscripciones de la vista actual (se liberan al cerrarse). */
+  private viewSubs: vscode.Disposable | undefined;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -34,13 +36,11 @@ export class ToolbarView implements vscode.WebviewViewProvider, vscode.Disposabl
     this.ready = false;
     view.webview.options = webviewOptions(this.extensionUri);
     view.webview.html = renderWebviewHtml(view.webview, this.extensionUri, 'toolbar', 'Proyecto');
-    this.disposables.push(
-      onWebviewMessage(view.webview, (m) => this.onMessage(m)),
-      view.onDidDispose(() => {
-        this.view = undefined;
-        this.ready = false;
-      }),
-    );
+    this.viewSubs?.dispose();
+    this.viewSubs = viewSubscriptions(view, [onWebviewMessage(view.webview, (m) => this.onMessage(m))], () => {
+      this.view = undefined;
+      this.ready = false;
+    });
   }
 
   private onMessage(message: WebviewMessage): void {
@@ -74,6 +74,7 @@ export class ToolbarView implements vscode.WebviewViewProvider, vscode.Disposabl
   }
 
   dispose(): void {
+    this.viewSubs?.dispose();
     for (const d of this.disposables) d.dispose();
   }
 }

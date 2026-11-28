@@ -34,6 +34,7 @@ import { MergePanel } from './webview/MergePanel';
 import * as path from 'node:path';
 import { t } from './i18n';
 import { setLogSink } from './log';
+import { isWithin } from './git/paths';
 
 /** Lo que devuelve `activate`: solo para los tests de la extensión (no es una API pública). */
 export interface MultiGitTestApi {
@@ -128,7 +129,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<MultiG
   setMergeOpener(async (uri) => {
     // El repo más profundo que contiene el archivo.
     const repo = [...manager.allRepos]
-      .filter((r) => !path.relative(r.root, uri.fsPath).startsWith('..') && !path.isAbsolute(path.relative(r.root, uri.fsPath)))
+      .filter((r) => isWithin(r.root, uri.fsPath))
       .sort((a, b) => b.root.length - a.root.length)[0];
     if (!repo) return false;
     return MergePanel.open(context.extensionUri, manager, repo, path.relative(repo.root, uri.fsPath).split(path.sep).join('/'));

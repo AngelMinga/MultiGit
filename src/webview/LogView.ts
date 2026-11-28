@@ -19,7 +19,7 @@ import type { BranchActions, BranchRef } from '../views/branchActions';
 import type { LogAction, LogBranchAction, LogFileAction, LogMultiAction, LogRepoInfo, LogRow, PushFile, WebviewMessage } from './protocol';
 import * as path from 'node:path';
 import { parseRemoteUrl, PROVIDER_NAMES, revisionWebUrl, type RemoteInfo } from '../git/pullRequests';
-import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from './webviewHtml';
+import { onWebviewMessage, postToWebview, renderWebviewHtml, viewSubscriptions, webviewOptions } from './webviewHtml';
 import { RebasePanel } from './RebasePanel';
 import { editMessage } from './MessagePanel';
 import { autosquashMessage, editPlan, historyBlocker, squashMessage, squashPlan, type HistoryAction, type HistoryInfo } from '../git/historyEdit';
@@ -48,6 +48,8 @@ export class LogView implements vscode.WebviewViewProvider, vscode.Disposable {
   private refsCheck: ReturnType<typeof setTimeout> | undefined;
   private stale = false;
   private readonly disposables: vscode.Disposable[] = [];
+  /** Suscripciones de la vista actual (se liberan al cerrarse). */
+  private viewSubs: vscode.Disposable | undefined;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -62,15 +64,19 @@ export class LogView implements vscode.WebviewViewProvider, vscode.Disposable {
     this.ready = false;
     view.webview.options = webviewOptions(this.extensionUri);
     view.webview.html = renderWebviewHtml(view.webview, this.extensionUri, 'log', 'Git Log');
-    this.disposables.push(
-      onWebviewMessage(view.webview, (m) => void this.onMessage(m)),
-      view.onDidChangeVisibility(() => {
-        if (view.visible && this.stale) void this.init();
-      }),
-      view.onDidDispose(() => {
+    this.viewSubs?.dispose();
+    this.viewSubs = viewSubscriptions(
+      view,
+      [
+        onWebviewMessage(view.webview, (m) => void this.onMessage(m)),
+        view.onDidChangeVisibility(() => {
+          if (view.visible && this.stale) void this.init();
+        }),
+      ],
+      () => {
         this.view = undefined;
         this.ready = false;
-      }),
+      },
     );
   }
 
@@ -1179,6 +1185,7 @@ export class LogView implements vscode.WebviewViewProvider, vscode.Disposable {
 
   dispose(): void {
     if (this.refsCheck) clearTimeout(this.refsCheck);
+    this.viewSubs?.dispose();
     for (const d of this.disposables) d.dispose();
   }
 }

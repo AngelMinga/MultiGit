@@ -11,7 +11,7 @@ import * as vscode from 'vscode';
 import type { ChangelistActions } from './changelistActions';
 import { filesOf, keyOf, type ChangeNode, type ChangesTree } from './ChangesTree';
 import type { ChangesCheck, ChangesIcon, ChangesRow, WebviewMessage } from '../webview/protocol';
-import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from '../webview/webviewHtml';
+import { onWebviewMessage, postToWebview, renderWebviewHtml, viewSubscriptions, webviewOptions } from '../webview/webviewHtml';
 import { t } from '../i18n';
 
 interface MenuItem {
@@ -47,6 +47,8 @@ export class ChangesPanel implements vscode.WebviewViewProvider, vscode.Disposab
   private inline: MenuItem[] = [];
   private icons = new Map<string, { icon: string; title: string }>();
   private pending: ReturnType<typeof setTimeout> | undefined;
+  /** Suscripciones de la vista actual (se liberan al cerrarse). */
+  private viewSubs: vscode.Disposable | undefined;
 
   constructor(
     private readonly extension: vscode.ExtensionContext,
@@ -84,13 +86,14 @@ export class ChangesPanel implements vscode.WebviewViewProvider, vscode.Disposab
     this.ready = false;
     view.webview.options = webviewOptions(this.extension.extensionUri);
     view.webview.html = renderWebviewHtml(view.webview, this.extension.extensionUri, 'changes', 'Changes');
-    this.disposables.push(
-      onWebviewMessage(view.webview, (m) => void this.onMessage(m)),
-      view.onDidChangeVisibility(() => this.visibilityEmitter.fire(view.visible)),
-      view.onDidDispose(() => {
+    this.viewSubs?.dispose();
+    this.viewSubs = viewSubscriptions(
+      view,
+      [onWebviewMessage(view.webview, (m) => void this.onMessage(m)), view.onDidChangeVisibility(() => this.visibilityEmitter.fire(view.visible))],
+      () => {
         this.view = undefined;
         this.ready = false;
-      }),
+      },
     );
   }
 
@@ -234,6 +237,7 @@ export class ChangesPanel implements vscode.WebviewViewProvider, vscode.Disposab
 
   dispose(): void {
     if (this.pending) clearTimeout(this.pending);
+    this.viewSubs?.dispose();
     for (const d of this.disposables) d.dispose();
   }
 }
