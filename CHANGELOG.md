@@ -1,6 +1,14 @@
 # Changelog
 
-## Sin publicar
+## 0.25.1
+
+- **Menos trabajo durante los builds**: vscode.git avisa de un cambio tras cada lectura de estado, aunque
+  nada haya cambiado, y la repite cada vez que se escribe un archivo en el workspace (un build de Flutter o
+  Gradle escribe miles). MultiGit ahora solo relee el estado y refresca sus vistas cuando cambia de verdad
+  (rama, commit, ↑/↓, refs, remotos, rebase/merge o archivos con cambios); si nada cambia, deja pasar un
+  aviso como mucho cada minuto.
+
+## 0.25.0
 
 - **Diff de Changes como el de IntelliJ**: clic en un archivo abre la pestaña *Commit: <archivo>* con HEAD
   (🔒 hash y ruta) a la izquierda y *Current version* a la derecha, lado a lado y alineados; azul en

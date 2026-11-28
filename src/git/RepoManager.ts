@@ -1,6 +1,7 @@
 // Conoce TODOS los repos del workspace: los descubre, guarda su estado, les asigna color
 // y avisa cuando algo cambia. Las vistas leen de aquí; nunca llaman a git directamente.
 import * as vscode from 'vscode';
+import { onRealStateChange } from './apiState';
 import { GitService } from './GitService';
 import { describeHead, type RepoStatus } from './parsers';
 import type { OperationInProgress } from './preflight';
@@ -263,8 +264,9 @@ export class RepoManager implements vscode.Disposable {
   private async watchRepo(key: string, repo: Repo): Promise<vscode.Disposable> {
     const onChange = () => this.scheduleStatusRefresh([key]);
 
+    // Solo los avisos en que el estado de vscode.git cambió de verdad (ver apiState.ts).
     const apiRepo = await this.findApiRepository(key);
-    if (apiRepo) return apiRepo.state.onDidChange(onChange);
+    if (apiRepo) return apiRepo.state.onDidChange(onRealStateChange(apiRepo.state, onChange));
 
     // Repo que la extensión git integrada no abrió: en vez de vigilar todo el árbol (caro en repos
     // grandes) se vigila lo que cambia en .git y los archivos que VS Code guarda/crea/borra/renombra
