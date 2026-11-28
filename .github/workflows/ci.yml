@@ -56,8 +56,13 @@ jobs:
           path: multigit.vsix
 
   e2e:
-    name: Tests en VS Code (e2e)
-    runs-on: ubuntu-latest
+    name: Tests en VS Code (e2e, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows y macOS también: rutas con \\, CRLF y el git de cada sistema dentro de un VS Code real.
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
 
@@ -69,18 +74,21 @@ jobs:
       - run: npm ci
 
       - name: Configure git
+        shell: bash
         run: |
           git config --global user.name "CI"
           git config --global user.email "ci@example.com"
           git config --global init.defaultBranch main
+          git config --global core.autocrlf false
 
-      # VS Code necesita una pantalla: xvfb crea una virtual. Si falla, el final de la salida se
-      # publica como anotación (visible sin abrir los logs).
+      # VS Code necesita una pantalla: en Linux xvfb crea una virtual (macOS y Windows ya tienen).
+      # Si falla, el final de la salida se publica como anotación (visible sin abrir los logs).
       - name: Extension tests
         shell: bash
         run: |
           set +e
-          xvfb-run -a npm run test:e2e 2>&1 | tee e2e.log
+          if [ "$RUNNER_OS" = "Linux" ]; then run="xvfb-run -a npm run test:e2e"; else run="npm run test:e2e"; fi
+          $run 2>&1 | tee e2e.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             echo "::error title=e2e (últimas líneas)::$(tail -40 e2e.log | sed 's/%/%25/g' | tr '\n' '\r' | sed 's/\r/%0A/g')"

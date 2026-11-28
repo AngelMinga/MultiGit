@@ -53,11 +53,17 @@ jobs:
           git config --global user.email "ci@example.com"
           git config --global init.defaultBranch main
 
-      # Mismos controles que CI: si fallan, no se publica nada.
-      - name: Test and package
+      # Mismos controles que CI (typecheck, unitarios y e2e en un VS Code real): si fallan, no se publica nada.
+      - name: Typecheck and unit tests
         run: |
+          npm run typecheck
           npm test
-          npm run package -- --out "multigit-$VERSION.vsix"
+
+      - name: Extension tests (e2e)
+        run: xvfb-run -a npm run test:e2e
+
+      - name: Package
+        run: npm run package -- --out "multigit-$VERSION.vsix"
 
       - name: Publish to VS Code Marketplace
         if: env.PUBLISH_MARKETPLACE == 'true'

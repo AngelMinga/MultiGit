@@ -613,3 +613,49 @@ describe('Vista Changes (webview como IntelliJ)', () => {
     assert.equal(api.changesView.resolve({ nodeId: 'no-existe' }), undefined);
   });
 });
+
+describe('Ventanas que se abren desde Changes', () => {
+  /** Espera la pestaña de un webview cuyo título cumple `re`. */
+  async function waitTab(re: RegExp): Promise<vscode.Tab | undefined> {
+    for (let i = 0; i < 60; i++) {
+      const tab = vscode.window.tabGroups.all.flatMap((g) => g.tabs).find((x) => x.input instanceof vscode.TabInputWebview && re.test(x.label));
+      if (tab) return tab;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return undefined;
+  }
+
+  /** Un cambio en mftheme/src/index.js para abrir sus ventanas; se deshace al terminar. */
+  async function withChange(fn: (api: MultiGitTestApi, ref: (typeof api.changes.trackedFiles)[number]) => Promise<void>): Promise<void> {
+    const api = await vscode.extensions.getExtension<MultiGitTestApi>('angelminga-multigit.multigit')!.activate();
+    const repo = api.manager.all.find((r) => r.name === 'mftheme')!;
+    const file = path.join(repo.root, 'src', 'index.js');
+    const before = readFileSync(file, 'utf8');
+    writeFileSync(file, `${before}// e2e ventanas\n`);
+    try {
+      await api.changes.refresh();
+      const ref = api.changes.trackedFiles.find((r) => r.repo === repo && r.file.path === 'src/index.js');
+      assert.ok(ref, 'el archivo cambiado está en Changes');
+      await fn(api, ref);
+    } finally {
+      writeFileSync(file, before);
+      await api.changes.refresh();
+    }
+  }
+
+  it('Rollback… abre el diálogo Rollback Changes', async () => {
+    await withChange(async (api, ref) => {
+      await api.changesActions.rollback([ref]);
+      assert.ok(await waitTab(/Rollback/), 'pestaña Rollback Changes');
+      await closeWebviewTab(/Rollback/);
+    });
+  });
+
+  it('clic en un archivo abre el diff propio con su nombre', async () => {
+    await withChange(async (api, ref) => {
+      await api.changesActions.openDiff(ref);
+      assert.ok(await waitTab(/index\.js/), 'pestaña del diff de index.js');
+      await closeWebviewTab(/index\.js/);
+    });
+  });
+});
