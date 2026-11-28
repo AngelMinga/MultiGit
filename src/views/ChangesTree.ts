@@ -87,6 +87,8 @@ export class ChangesTree implements vscode.TreeDataProvider<ChangeNode>, vscode.
   private readonly partial = new Map<string, PartialSelection>();
   private grouping: ChangesGrouping;
   private loading: Promise<void> | undefined;
+  /** Se pidió otra lectura mientras había una en curso: se hace una sola más al terminar. */
+  private again = false;
 
   private lists: ChangelistState;
 
@@ -139,7 +141,11 @@ export class ChangesTree implements vscode.TreeDataProvider<ChangeNode>, vscode.
 
   /** Vuelve a leer los cambios de todos los repos. */
   refresh(): Promise<void> {
-    this.loading ??= (async () => {
+    if (this.loading) {
+      this.again = true;
+      return this.loading;
+    }
+    this.loading = (async () => {
       try {
         const lists = await Promise.all(
           this.manager.all.map(async (repo) => {
@@ -166,6 +172,10 @@ export class ChangesTree implements vscode.TreeDataProvider<ChangeNode>, vscode.
       }
       this.changeEmitter.fire(undefined);
       this.checkedEmitter.fire();
+      if (this.again) {
+        this.again = false;
+        await this.refresh();
+      }
     })();
     return this.loading;
   }

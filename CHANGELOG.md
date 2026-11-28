@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.2
+
+- **Scroll en Changes, Pull y la barra Proyecto**: con muchos archivos la lista de Changes no se podía
+  desplazar (las filas de abajo quedaban cortadas); lo mismo con el formulario de Pull en una ventana baja
+  y con los botones de la barra Proyecto en varias filas. Ahora las tres hacen scroll.
+- **Changes siempre al día**: un cambio que llegaba mientras se leía el estado se perdía; ahora se hace una
+  lectura más al terminar (solo una, sin acumular).
+
 ## 0.25.1
 
 - **Menos trabajo durante los builds**: vscode.git avisa de un cambio tras cada lectura de estado, aunque

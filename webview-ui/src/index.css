@@ -898,6 +898,8 @@ button.icon-btn.on {
 
 body:has(.toolbar) {
   background: var(--vscode-sideBar-background);
+  /* Vista baja con los botones en varias filas: que se puedan alcanzar todos. */
+  overflow-y: auto;
 }
 .toolbar {
   display: flex;
@@ -1331,6 +1333,10 @@ button.claude-btn.running {
   gap: 12px;
   padding: 16px 20px;
   max-width: 900px;
+}
+/* El body no hace scroll: con la ventana baja, el formulario de Pull se desplaza entero. */
+body:has(.pull) {
+  overflow: auto;
 }
 .pull-title {
   margin: 0;
@@ -2002,6 +2008,13 @@ body:has(.changes-empty) {
   outline: none;
   padding: 2px 0;
   user-select: none;
+  /* El body no hace scroll (overflow: hidden): la lista ocupa la vista y desplaza ella misma. */
+  height: 100%;
+  overflow: auto;
+}
+.changes-empty {
+  height: 100%;
+  overflow: auto;
 }
 body.vscode-light .changes {
   --mg-check-border: #a9adb5;
