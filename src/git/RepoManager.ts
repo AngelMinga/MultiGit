@@ -10,6 +10,7 @@ import { canonicalPath, isIgnoredRepo, scanForRepos } from './repoScanner';
 import { filterByGroup, isGroupEffective, normalizeGroups, type RepoGroups } from './repoGroups';
 import * as path from 'node:path';
 import type { GitAPI, GitExtension, GitRepository } from './vscodeGit';
+import { logError } from '../log';
 
 export interface Repo {
   readonly git: GitService;
@@ -225,7 +226,7 @@ export class RepoManager implements vscode.Disposable {
     const gitPath = this.gitApi?.git.path ?? 'git';
 
     // Quita los repos que ya no están (y sus watchers).
-    for (const key of [...this.repos.keys()]) {
+    for (const key of this.repos.keys()) {
       if (!roots.has(key)) {
         this.repos.delete(key);
         this.watchers.get(key)?.dispose();
@@ -281,8 +282,9 @@ export class RepoManager implements vscode.Disposable {
       };
       watch(gitDir, '{HEAD,index,FETCH_HEAD,MERGE_HEAD,REBASE_HEAD,CHERRY_PICK_HEAD,REVERT_HEAD,ORIG_HEAD}');
       watch(commonDir, 'refs/**');
-    } catch {
+    } catch (error) {
       // sin .git legible: queda el refresco al guardar archivos y al volver a la ventana
+      logError('Watchers', repo.name, error);
     }
     const inRepo = (uri: vscode.Uri) => uri.scheme === 'file' && isInside(repo.root, uri.fsPath);
     const anyInRepo = (uris: readonly vscode.Uri[]) => {

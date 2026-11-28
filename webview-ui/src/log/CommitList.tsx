@@ -1,5 +1,5 @@
 // Lista virtualizada de commits (react-window). Carga más al acercarse al final.
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FixedSizeList, type ListChildComponentProps } from 'react-window';
 import type { LogRepoInfo, LogRow } from '../../../src/webview/protocol';
 import { computeGraph, type GraphRow } from '../../../src/git/graph';
@@ -152,7 +152,7 @@ const Row = memo(function Row({ index, style, data }: ListChildComponentProps<Ro
   return (
     <div
       className={`log-row${selected ? ' selected' : ''}${dim ? ' dim' : ''}`}
-      style={style as CSSProperties}
+      style={style}
       onClick={(e) => data.onSelect(row, modeOf(e))}
       onMouseDown={(e) => e.shiftKey && e.preventDefault()}
       onContextMenu={(e) => {

@@ -17,6 +17,7 @@ import { RollbackPanel, rollbackKey } from '../webview/RollbackPanel';
 import { DiffPanel } from '../webview/DiffPanel';
 import { openMergeEditor } from './conflicts';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 /** Agrupa archivos por repo, en el orden de los repos. */
 function byRepo(refs: readonly FileRef[], repos: readonly Repo[]): Array<{ repo: Repo; files: StatusFile[] }> {
@@ -191,7 +192,7 @@ export class ChangesActions {
   /** Unshelve: elige un shelf de MultiGit y lo aplica (stash pop) en cada repo que lo tenga. */
   async unshelve(): Promise<void> {
     const lists = await Promise.all(
-      this.manager.all.map(async (repo) => ({ repo, stashes: await repo.git.listStashes().catch(() => []) })),
+      this.manager.all.map(async (repo) => ({ repo, stashes: await repo.git.listStashes().catch(logged('Unshelve', repo.name, [])) })),
     );
     const byName = new Map<string, Repo[]>();
     for (const { repo, stashes } of lists) {

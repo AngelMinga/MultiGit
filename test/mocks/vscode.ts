@@ -14,11 +14,11 @@ type Fn = (...args: any[]) => unknown;
 /** Registro de llamadas a la interfaz y respuestas programadas (en orden; sin respuesta → `undefined`). */
 export const ui = {
   log: [] as Array<{ api: string; args: unknown[] }>,
-  answers: new Map<string, Array<unknown | Fn>>(),
+  answers: new Map<string, unknown[]>(),
   config: new Map<string, unknown>(),
   clipboard: '',
   /** Programa la respuesta de la próxima llamada a `api` (un valor o una función de sus argumentos). */
-  answer(api: string, value: unknown | Fn): void {
+  answer(api: string, value: unknown): void {
     this.answers.set(api, [...(this.answers.get(api) ?? []), value]);
   },
   calls(api: string): unknown[][] {
@@ -60,7 +60,8 @@ export class EventEmitter<T> {
     return new Disposable(() => (this.listeners = this.listeners.filter((l) => l !== listener)));
   };
   fire(data: T): void {
-    for (const l of [...this.listeners]) l(data);
+    // Copia: un listener puede darse de baja mientras se avisa.
+    for (const l of this.listeners.slice()) l(data);
   }
   dispose(): void {
     this.listeners = [];

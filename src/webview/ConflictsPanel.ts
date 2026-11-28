@@ -12,6 +12,7 @@ import type { ConflictRepoView, ConflictsState, WebviewMessage } from './protoco
 import { floatDialog } from './floating';
 import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from './webviewHtml';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 let host: { extensionUri: vscode.Uri; manager: RepoManager } | undefined;
 
@@ -81,9 +82,9 @@ export class ConflictsPanel implements vscode.Disposable {
   }
 
   private async readRepo(repo: Repo): Promise<ConflictRepoView | undefined> {
-    const changes = await repo.git.getChanges().catch(() => []);
+    const changes = await repo.git.getChanges().catch(logged('Conflicts', repo.name, []));
     const conflicted = changes.filter((f) => f.kind === 'conflict');
-    const op = await repo.git.getOperationInProgress().catch(() => null);
+    const op = await repo.git.getOperationInProgress().catch(logged('Conflicts: operation', repo.name, null));
     if (!conflicted.length && !op) {
       this.seen.delete(repo.root);
       return undefined;

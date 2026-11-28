@@ -29,7 +29,7 @@ const STATUS_LABEL: Record<FileStatus, string> = {
 };
 
 /** Nombre del estado en el idioma de VS Code (se traduce al usarse, no al cargar el módulo). */
-export function statusLabel(status: FileStatus | string): string {
+export function statusLabel(status: string): string {
   const label = STATUS_LABEL[status as FileStatus] as string | undefined;
   return label ? t(label) : status;
 }

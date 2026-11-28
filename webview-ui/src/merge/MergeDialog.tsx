@@ -66,9 +66,9 @@ export function MergeDialog() {
   );
 
   const changes = useMemo(() => (state?.blocks ?? []).map((b, i) => [b, i] as const).filter((x): x is [Change, number] => x[0].type === 'change'), [state]);
-  const pendingChanges = changes.filter(([b, i]) => b.kind !== 'conflict' && res[i] && !isResolved(b, res[i]!)).length;
-  const pendingConflicts = changes.filter(([b, i]) => b.kind === 'conflict' && res[i] && !isResolved(b, res[i]!)).length;
-  const unresolved = changes.filter(([b, i]) => res[i] && !isResolved(b, res[i]!)).map(([, i]) => i);
+  const pendingChanges = changes.filter(([b, i]) => b.kind !== 'conflict' && res[i] && !isResolved(b, res[i])).length;
+  const pendingConflicts = changes.filter(([b, i]) => b.kind === 'conflict' && res[i] && !isResolved(b, res[i])).length;
+  const unresolved = changes.filter(([b, i]) => res[i] && !isResolved(b, res[i])).map(([, i]) => i);
 
   /** Conflictos que la varita puede resolver (cada lado cambió palabras distintas): índice → texto. */
   const simple = useMemo(() => {
@@ -83,7 +83,7 @@ export function MergeDialog() {
     });
     return out;
   }, [state]);
-  const simplePending = [...simple.keys()].filter((i) => res[i] && !isResolved(state!.blocks[i] as Change, res[i]!));
+  const simplePending = [...simple.keys()].filter((i) => res[i] && !isResolved(state!.blocks[i] as Change, res[i]));
 
   const language = useMemo(() => {
     if (!state) return undefined;

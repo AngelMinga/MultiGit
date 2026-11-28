@@ -20,7 +20,7 @@ beforeEach(async () => {
     lib: { 'index.ts': 'i', '.gitignore': 'dist/\n' },
   });
   memento = new MemoryMemento();
-  tree = new ChangesTree(ws.manager, memento as never);
+  tree = new ChangesTree(ws.manager, memento);
 });
 afterEach(() => {
   tree.dispose();
@@ -144,7 +144,7 @@ describe('ChangesTree', () => {
     expect(memento.get('multigit.changesGrouping')).toMatchObject({ repo: true, directory: true });
     expect(ui.calls('executeCommand')).toContainEqual(['setContext', 'multigit.changesGroupByDir', true]);
     // Un árbol nuevo con el mismo memento arranca igual.
-    const again = new ChangesTree(ws.manager, memento as never);
+    const again = new ChangesTree(ws.manager, memento);
     await standardChanges();
     await again.refresh();
     const [changes] = await again.getChildren();

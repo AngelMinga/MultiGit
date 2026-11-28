@@ -20,7 +20,7 @@ beforeEach(async () => {
     app: { 'a.txt': 'uno\ndos\ntres\ncuatro\ncinco\nseis\nsiete\nocho\nnueve\ndiez\n', 'b.txt': 'b\n', '.gitignore': '' },
     lib: { 'index.ts': 'i\n', 'sub/.gitignore': '' },
   });
-  tree = new ChangesTree(ws.manager, new MemoryMemento() as never);
+  tree = new ChangesTree(ws.manager, new MemoryMemento());
   actions = new ChangesActions(ws.manager, tree, Uri.file(ws.base) as never);
 });
 afterEach(() => {

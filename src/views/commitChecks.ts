@@ -17,6 +17,7 @@ import type { StatusFile } from '../git/changes';
 import type { Repo } from '../git/RepoManager';
 import type { PartialSelection } from './ChangesTree';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 export interface CheckTarget {
   repo: Repo;
@@ -52,7 +53,7 @@ export async function runCommitChecks(targets: readonly CheckTarget[]): Promise<
       // Versionados completos: un solo diff por repo.
       const tracked = present.filter(({ file, partial }) => file.kind === 'tracked' && !partial).map(({ file }) => file.path);
       if (tracked.length && (scan.todo || scan.conflictMarkers || scan.secrets)) {
-        const diff = await repo.git.exec(['diff', '-U0', '--no-color', '--no-ext-diff', 'HEAD', '--', ...tracked]).catch(() => '');
+        const diff = await repo.git.exec(['diff', '-U0', '--no-color', '--no-ext-diff', 'HEAD', '--', ...tracked]).catch(logged('Commit Checks', repo.name, ''));
         for (const [p, lines] of addedLinesByFile(diff)) added.set(p, lines);
       }
       for (const { file, partial } of present) {
@@ -63,7 +64,7 @@ export async function runCommitChecks(targets: readonly CheckTarget[]): Promise<
         }
         if (partial) {
           // Solo las líneas añadidas que se eligieron.
-          const hunks = parseHunks(await repo.git.diffForPartial(file.path).catch(() => '')) ?? [];
+          const hunks = parseHunks(await repo.git.diffForPartial(file.path).catch(logged('Commit Checks', repo.name, ''))) ?? [];
           const chosen = new Set(partial.selected);
           added.set(
             file.path,

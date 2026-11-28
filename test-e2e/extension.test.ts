@@ -310,7 +310,7 @@ describe('Comprobaciones antes del commit', () => {
     const repo = api.manager.all.find((r) => r.name === 'shell')!;
     writeFileSync(path.join(repo.root, 'checks.js'), '// TODO: revisar\n<<<<<<< HEAD\nconst k = "AKIAABCDEFGHIJKLMNOP";\n');
     const file = { path: 'checks.js', index: '?', worktree: '?', kind: 'untracked', status: '?' } as const;
-    const findings = await runCommitChecks([{ repo, files: [{ file: file as never }] }]);
+    const findings = await runCommitChecks([{ repo, files: [{ file }] }]);
     assert.deepEqual(
       findings.map((f) => `${f.kind}:${f.line}`),
       ['conflict:2', 'secret:3', 'todo:1'],
@@ -391,11 +391,11 @@ describe('Pull', () => {
     let tab: vscode.Tab | undefined;
     for (let i = 0; i < 40 && !tab; i++) {
       await new Promise((r) => setTimeout(r, 50));
-      tab = vscode.window.tabGroups.all.flatMap((g) => g.tabs).find((x) => x.input instanceof vscode.TabInputWebview && /^Pull/.test(x.label));
+      tab = vscode.window.tabGroups.all.flatMap((g) => g.tabs).find((x) => x.input instanceof vscode.TabInputWebview && x.label.startsWith('Pull'));
     }
     assert.ok(tab, 'pestaña de Pull');
     // Ventana propia: la pestaña acaba en un grupo nuevo (el de la ventana flotante).
-    const pullTab = () => vscode.window.tabGroups.all.flatMap((g) => g.tabs).find((x) => x.input instanceof vscode.TabInputWebview && /^Pull/.test(x.label));
+    const pullTab = () => vscode.window.tabGroups.all.flatMap((g) => g.tabs).find((x) => x.input instanceof vscode.TabInputWebview && x.label.startsWith('Pull'));
     for (let i = 0; i < 40 && groupsBefore.has(pullTab()!.group); i++) await new Promise((r) => setTimeout(r, 50));
     assert.ok(!groupsBefore.has(pullTab()!.group), 'el diálogo se movió a una ventana propia');
     await closeWebviewTab(/^Pull/);

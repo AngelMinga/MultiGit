@@ -359,8 +359,13 @@ export class GitService {
     try {
       await checkout();
     } catch (error) {
-      await this.exec(['stash', 'pop']).catch(() => undefined);
-      throw error;
+      // Si tampoco se pueden devolver los cambios, que se sepa dónde quedaron (no perderlos en silencio).
+      const restored = await this.exec(['stash', 'pop']).then(
+        () => true,
+        () => false,
+      );
+      if (restored) throw error;
+      throw new Error(t('{0} (your changes are kept in the stash "{1}")', error instanceof Error ? error.message : String(error), `${SMART_CHECKOUT_PREFIX}${target}`));
     }
     try {
       await this.exec(['stash', 'pop']);

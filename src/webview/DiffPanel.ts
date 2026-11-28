@@ -15,6 +15,7 @@ import { type ChangesTree, type FileRef, keyOf } from '../views/ChangesTree';
 import type { DiffState, WebviewMessage } from './protocol';
 import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from './webviewHtml';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 /** Por encima de este tamaño no se dibuja (se ofrece el diff de VS Code). */
 const MAX_SIZE = 3_000_000;
@@ -44,7 +45,7 @@ async function load(ref: FileRef): Promise<Loaded> {
   const disk = () => fs.readFile(path.join(repo.root, file.path), 'utf8').catch(() => '');
   const isNew = file.kind === 'untracked' || file.status === 'A' || file.status === 'C';
   if (isNew || file.status === 'D') {
-    const oldText = isNew ? '' : await repo.git.showFile('HEAD', file.path).catch(() => '');
+    const oldText = isNew ? '' : await repo.git.showFile('HEAD', file.path).catch(logged('Diff', repo.name, ''));
     const newText = file.status === 'D' ? '' : await disk();
     if (isBinary(oldText) || isBinary(newText)) return { ...base, base: isNew ? '' : head, notice: t('Binary files cannot be shown here.') };
     if (oldText.length + newText.length > MAX_SIZE) return { ...base, notice: t('The file is too large to show here.') };
@@ -54,7 +55,7 @@ async function load(ref: FileRef): Promise<Loaded> {
   const diff = renamed ? await repo.git.diffRenamed(file.origPath!, file.path) : await repo.git.diffForPartial(file.path);
   const hunks = parseHunks(diff);
   if (!hunks) return { ...base, notice: t('Binary files cannot be shown here.') };
-  const oldText = await repo.git.showFile('HEAD', renamed ? file.origPath! : file.path).catch(() => '');
+  const oldText = await repo.git.showFile('HEAD', renamed ? file.origPath! : file.path).catch(logged('Diff', repo.name, ''));
   if (oldText.length > MAX_SIZE) return { ...base, notice: t('The file is too large to show here.') };
   // Commit parcial: solo modificados en UTF-8 (como "Select Changes").
   const partial = file.status === 'M' && !diff.includes('�') && !oldText.includes('�');

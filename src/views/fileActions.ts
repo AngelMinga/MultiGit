@@ -39,7 +39,7 @@ export class FileActions {
     if (!uri || uri.scheme !== 'file') return undefined;
     // El repo más interno que contiene el archivo (por si hay repos anidados).
     const repo = this.manager.allRepos
-      .filter((r) => !path.relative(r.root, uri!.fsPath).startsWith('..') && !path.isAbsolute(path.relative(r.root, uri!.fsPath)))
+      .filter((r) => !path.relative(r.root, uri.fsPath).startsWith('..') && !path.isAbsolute(path.relative(r.root, uri.fsPath)))
       .sort((a, b) => b.root.length - a.root.length)[0];
     if (!repo) {
       void vscode.window.showWarningMessage(t('MultiGit: the file is not in any detected repository.'));

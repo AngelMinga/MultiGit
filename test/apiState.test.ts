@@ -8,7 +8,7 @@ const change = (path: string, status = 5): GitChange => ({ uri: { fsPath: path }
 
 function makeState(): Mutable {
   return {
-    onDidChange: (() => ({ dispose() {} })) as unknown as GitRepositoryState['onDidChange'],
+    onDidChange: () => ({ dispose() {} }),
     HEAD: { name: 'main', commit: 'aaa', upstream: { remote: 'origin', name: 'main' }, ahead: 0, behind: 0 },
     refs: [{ type: 0, name: 'main', commit: 'aaa' }, { type: 1, name: 'origin/main', commit: 'aaa' }],
     remotes: [{ name: 'origin', fetchUrl: 'git@x:y.git', pushUrl: 'git@x:y.git' }],

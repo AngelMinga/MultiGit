@@ -33,6 +33,7 @@ import { setConflictsOpener, setMergeOpener } from './views/conflicts';
 import { MergePanel } from './webview/MergePanel';
 import * as path from 'node:path';
 import { t } from './i18n';
+import { setLogSink } from './log';
 
 /** Lo que devuelve `activate`: solo para los tests de la extensión (no es una API pública). */
 export interface MultiGitTestApi {
@@ -55,7 +56,9 @@ export interface MultiGitTestApi {
 
 export async function activate(context: vscode.ExtensionContext): Promise<MultiGitTestApi> {
   const log = vscode.window.createOutputChannel('MultiGit', { log: true });
-  context.subscriptions.push(log);
+  context.subscriptions.push(log, { dispose: () => setLogSink(undefined) });
+  // Errores que las vistas toleran (un repo que no se pudo leer…): al canal en vez de perderse.
+  setLogSink(log);
   installTranslations();
   // Askpass antes de cualquier fetch/pull/push (también el auto-fetch).
   context.subscriptions.push(await startCredentials(context, log));
@@ -102,7 +105,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<MultiG
     }
   };
   const repositories = area(t('Repositories'), () => registerRepositories(core, compareView));
-  badgeView = repositories?.treeView as vscode.TreeView<unknown> | undefined;
+  badgeView = repositories?.treeView;
   if (badgeView) badgeView.badge = lastBadge;
   const logView = area('Git Log', () => registerLog(core));
   const branches = logView && area(t('Branches'), () => registerBranches(core, logView));

@@ -528,11 +528,11 @@ export function LogApp() {
                 <ul className="list detail-files">
                   {!detailsMatch && <li className="muted pad">{t('Loading files…')}</li>}
                   {detailsMatch &&
-                    details!.groups.map((g, i) => {
+                    details.groups.map((g, i) => {
                       const key = `${selected.hash}:${i}`;
                       const open = openGroups.has(key);
                       return [
-                        g.title || details!.groups.length > 1 ? (
+                        g.title || details.groups.length > 1 ? (
                           <li key={`g:${key}`} className="row file-row ft-group" onClick={() => toggleGroup(key)} title={g.title}>
                             <span className="twisty">{open ? '▾' : '▸'}</span>
                             <span className="file-name">{g.title}</span>
@@ -565,7 +565,7 @@ export function LogApp() {
                               // Clic derecho fuera de la selección: se elige solo ese archivo.
                               if (!(fileSel.key === key && fileSel.paths.has(f.path))) setFileSel({ key, paths: new Set([f.path]) });
                               // En un commit normal el diff es contra su padre (sin base explícita).
-                              setFileMenu({ file: f, base: details!.groups.length > 1 ? g.base : undefined, files: fileSel.key === key && fileSel.paths.has(f.path) ? g.files.filter((x) => fileSel.paths.has(x.path)) : [f], x, y });
+                              setFileMenu({ file: f, base: details.groups.length > 1 ? g.base : undefined, files: fileSel.key === key && fileSel.paths.has(f.path) ? g.files.filter((x) => fileSel.paths.has(x.path)) : [f], x, y });
                             }}
                           />
                         ) : null,
@@ -573,15 +573,15 @@ export function LogApp() {
                     })}
                 </ul>
                 <div className="detail-info">
-                  <MessageBody text={detailsMatch ? details!.body : selected.subject} />
+                  <MessageBody text={detailsMatch ? details.body : selected.subject} />
                   <div className="detail-meta small">
                     <div>
                       <span className="dot" style={{ background: `var(--vscode-multigit-repo${repoMap.get(selected.repoId)?.colorIndex ?? 0})` }} /> {selected.shortHash}{' '}
                       {selected.author} &lt;{selected.email}&gt; · {fullDate(selected.date)}
                     </div>
-                    {detailsMatch && details!.committer && details!.committer !== selected.author && (
+                    {detailsMatch && details.committer && details.committer !== selected.author && (
                       <div className="muted">
-                        commit: {details!.committer} · {fullDate(details!.commitTime)}
+                        commit: {details.committer} · {fullDate(details.commitTime)}
                       </div>
                     )}
                     {selected.refs.length > 0 && (
@@ -593,10 +593,10 @@ export function LogApp() {
                         ))}
                       </div>
                     )}
-                    {detailsMatch && (details!.inHead || details!.branches.length > 0) && (
+                    {detailsMatch && (details.inHead || details.branches.length > 0) && (
                       <div className="muted">
                         {(() => {
-                          const names = [...(details!.inHead ? ['HEAD'] : []), ...details!.branches];
+                          const names = [...(details.inHead ? ['HEAD'] : []), ...details.branches];
                           const shown = names.slice(0, 6).join(', ');
                           return t('In {0} branch(es): {1}', names.length, names.length > 6 ? `${shown}, …` : shown);
                         })()}

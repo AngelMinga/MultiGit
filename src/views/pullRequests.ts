@@ -8,7 +8,6 @@ import {
   defaultTitle,
   newPullRequestUrl,
   parseRemoteUrl,
-  type FetchLike,
   type Provider,
   type RemoteInfo,
 } from '../git/pullRequests';
@@ -136,7 +135,7 @@ export async function createPullRequests(manager: RepoManager, openPush: (repos:
   const selected = chosen.map((i) => i.x).filter((x) => x.c.remoteInfo);
 
   // Hosts propios sin proveedor conocido: se pregunta una vez y se guarda.
-  for (const host of [...new Set(selected.filter((x) => !x.c.remoteInfo!.provider).map((x) => x.c.remoteInfo!.host))]) {
+  for (const host of new Set(selected.filter((x) => !x.c.remoteInfo!.provider).map((x) => x.c.remoteInfo!.host))) {
     const p = await vscode.window.showQuickPick(
       PROVIDERS.map((id) => ({ label: PROVIDER_LABEL[id], id })),
       { title: t("Which service is '{0}'?", host), placeHolder: t('It is saved in multigit.pullRequests.providers') },
@@ -172,7 +171,7 @@ export async function createPullRequests(manager: RepoManager, openPush: (repos:
         try {
           if (remote.provider === 'github' && remote.host === 'github.com' && cfg.useGitHubApi) {
             token ??= (await vscode.authentication.getSession('github', ['repo'], { createIfNone: true })).accessToken;
-            const pr = await createGitHubPullRequest(fetch as unknown as FetchLike, token, remote, { source: c.branch, target, title, body, draft: cfg.draft });
+            const pr = await createGitHubPullRequest(fetch, token, remote, { source: c.branch, target, title, body, draft: cfg.draft });
             out.push({ repo: c.repo, url: pr.url, state: pr.existing ? 'existing' : 'created' });
           } else {
             const url = newPullRequestUrl(remote, c.branch, target, title, body);

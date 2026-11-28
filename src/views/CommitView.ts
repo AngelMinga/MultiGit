@@ -26,6 +26,7 @@ import type { ChangesActions } from './changesActions';
 import type { ChangesTree } from './ChangesTree';
 import { runInRepos } from '../git/MultiRepoRunner';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 const HISTORY_KEY = 'multigit.commitHistory';
 
@@ -112,7 +113,7 @@ export class CommitView implements vscode.WebviewViewProvider, vscode.Disposable
     await Promise.all(
       this.manager.all.map(async (repo) => {
         const email = await repo.git.configGet('user.email');
-        const messages = await repo.git.recentMessages(email, 15).catch(() => []);
+        const messages = await repo.git.recentMessages(email, 15).catch(logged('Commit: history', repo.name, []));
         for (const m of messages) if (!used.includes(m)) fromLog.set(m, [...(fromLog.get(m) ?? []), repo.name]);
       }),
     );
@@ -221,7 +222,7 @@ export class CommitView implements vscode.WebviewViewProvider, vscode.Disposable
       }
       case 'commit/requestAuthors': {
         // Autores recientes de todos los repos (para el campo Author de las opciones).
-        const lists = await Promise.all(this.manager.all.map((r) => r.git.recentAuthors().catch(() => [])));
+        const lists = await Promise.all(this.manager.all.map((r) => r.git.recentAuthors().catch(logged('Commit: authors', r.name, []))));
         const first = this.manager.all[0];
         const [name, email] = first ? await Promise.all([first.git.configGet('user.name'), first.git.configGet('user.email')]) : ['', ''];
         const me = name && email ? `${name} <${email}>` : '';

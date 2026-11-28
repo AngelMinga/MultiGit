@@ -12,6 +12,7 @@ import type { CompareView } from './compareView';
 import { resolveConflicts } from './conflicts';
 import type { PullMode } from '../git/pull';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 /** Repos sobre los que actúa una acción: todos, o uno elegido en "Repositorios". */
 export interface Scope {
@@ -287,7 +288,7 @@ export class BranchActions {
           .map(async (repo) => {
             const target = await targetOf(repo).catch(() => undefined);
             if (!target || !(await repo.git.revisionExists(target))) return;
-            const files = await repo.git.wouldBeOverwritten(target, await repo.git.getChanges()).catch(() => []);
+            const files = await repo.git.wouldBeOverwritten(target, await repo.git.getChanges()).catch(logged('Checkout: local changes', repo.name, []));
             if (files.length) found.set(repo, files);
           }),
       );
@@ -416,7 +417,7 @@ export class BranchActions {
       const picked = await vscode.window.showQuickPick(
         [
           { label: t('Local'), kind: vscode.QuickPickItemKind.Separator },
-          ...[...locals].sort().map(([name, count]) => ({ label: `$(git-branch) ${name}`, description: count < n ? `${count}/${n}` : '', ref: { type: 'local', name } as BranchRef })),
+          ...[...locals].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ label: `$(git-branch) ${name}`, description: count < n ? `${count}/${n}` : '', ref: { type: 'local', name } as BranchRef })),
           { label: t('Remote'), kind: vscode.QuickPickItemKind.Separator },
           ...[...remotes.values()]
             .sort((a, b) => refName(a.ref).localeCompare(refName(b.ref)))
@@ -513,7 +514,7 @@ export class BranchActions {
       { location: vscode.ProgressLocation.Window, title: t('MultiGit: comparing \'{0}\' with the working tree…', name) },
       () =>
         Promise.all(
-          scope.repos.map(async (repo) => ({ repo, files: await repo.git.diffWithWorkingTree(name).catch(() => []) })),
+          scope.repos.map(async (repo) => ({ repo, files: await repo.git.diffWithWorkingTree(name).catch(logged('Diff with working tree', repo.name, [])) })),
         ),
     );
     type Item = vscode.QuickPickItem & { repo?: Repo; file?: { status: string; path: string; oldPath?: string } };
@@ -631,7 +632,7 @@ export class BranchActions {
       },
       run: async (repo) => {
         const lb = info.get(repo)!;
-        if (lb.current) return this.updateRepo(repo, method!, updated);
+        if (lb.current) return this.updateRepo(repo, method, updated);
         await repo.git.fetchIntoBranch(lb.upstreamRemote!, lb.upstreamBranch!, lb.name);
         return undefined;
       },

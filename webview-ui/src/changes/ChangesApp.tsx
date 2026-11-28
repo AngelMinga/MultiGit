@@ -1,7 +1,7 @@
 // Vista Changes como la ventana Commit de IntelliJ: árbol con casillas gris (sin marcar), azul (marcada) y
 // azul con "−" (parcial), iconos por tipo de archivo y el color de cada repo. El menú contextual es el
 // nativo de VS Code (data-vscode-context → menús `webview/context` de package.json).
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import type { ChangesIcon, ChangesRow } from '../../../src/webview/protocol';
 import { getState, onHostMessage, post, setState } from '../vscode';
 import { t } from '../i18n';
@@ -188,7 +188,7 @@ export function ChangesApp() {
             aria-selected={selected}
             aria-expanded={row.children.length ? isOpen(row) : undefined}
             className={`changes-row${selected ? ' selected' : ''}${focusId === row.id ? ' focused' : ''}${dropTarget === row.id ? ' drop' : ''}`}
-            style={{ paddingLeft: 4 + depth * 16 } as CSSProperties}
+            style={{ paddingLeft: 4 + depth * 16 }}
             title={row.tooltip}
             data-vscode-context={JSON.stringify({ viewItem: row.contextValue, nodeId: row.id, preventDefaultContextMenuItems: true })}
             onClick={(e) => onRowClick(e, item)}

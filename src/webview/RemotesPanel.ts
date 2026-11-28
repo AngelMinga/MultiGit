@@ -8,6 +8,7 @@ import type { RemotesState, WebviewMessage } from './protocol';
 import { floatDialog } from './floating';
 import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from './webviewHtml';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 export class RemotesPanel implements vscode.Disposable {
   private static current: RemotesPanel | undefined;
@@ -47,7 +48,7 @@ export class RemotesPanel implements vscode.Disposable {
         id: repo.root,
         name: repo.name,
         colorIndex: repo.colorIndex,
-        remotes: await repo.git.listRemotes().catch(() => []),
+        remotes: await repo.git.listRemotes().catch(logged('Remotes', repo.name, [])),
       })),
     );
     this.state = { repos, busy: false };

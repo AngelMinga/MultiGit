@@ -8,6 +8,7 @@ import type { Repo, RepoManager } from '../git/RepoManager';
 import { groupStashes, shelfName, type StashEntry, type StashGroup } from '../git/stashes';
 import { statusLabel } from '../git/changes';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 export type StashFile = ChangedFile & { untracked?: boolean };
 
@@ -51,7 +52,7 @@ export class StashesTree implements vscode.TreeDataProvider<StashNode>, vscode.D
     if (this.groups) return this.groups;
     this.loading ??= (async () => {
       const perRepo = await Promise.all(
-        this.manager.all.map(async (repo) => ({ repo, stashes: await repo.git.listStashes().catch(() => []) })),
+        this.manager.all.map(async (repo) => ({ repo, stashes: await repo.git.listStashes().catch(logged('Stashes', repo.name, [])) })),
       );
       const shelf = this.kind === 'shelf';
       const groups = groupStashes(perRepo).filter((g) => (shelfName(g.message) !== undefined) === shelf);
@@ -88,7 +89,7 @@ export class StashesTree implements vscode.TreeDataProvider<StashNode>, vscode.D
     const key = `${repo.root}\0${stash.hash}`;
     let files = this.files.get(key);
     if (!files) {
-      files = repo.git.stashFiles(stash.hash).catch(() => []);
+      files = repo.git.stashFiles(stash.hash).catch(logged('Stashes: files', repo.name, []));
       this.files.set(key, files);
     }
     return (await files).map((file) => ({ kind: 'file', repo, stash, file }));

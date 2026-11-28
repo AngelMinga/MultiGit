@@ -119,7 +119,7 @@ export function PullDialog() {
                 setActive((i) => Math.max(0, Math.min(options.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))));
               } else if (e.key === 'Enter') {
                 e.preventDefault();
-                if (open && options[active]) choose(options[active]!.value);
+                if (open && options[active]) choose(options[active].value);
                 else run();
               } else if (e.key === 'Escape' && open) {
                 e.stopPropagation();

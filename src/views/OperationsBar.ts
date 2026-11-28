@@ -6,6 +6,7 @@ import { canSkip, OPERATION_LABEL, type Operation } from '../git/operations';
 import type { Repo, RepoManager } from '../git/RepoManager';
 import { resolveConflicts } from './conflicts';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 export class OperationsBar implements vscode.Disposable {
   private readonly item: vscode.StatusBarItem;
@@ -261,7 +262,7 @@ export class OperationsBar implements vscode.Disposable {
 
   /** Error al continuar: si aparecieron conflictos nuevos (rebase del siguiente commit), ofrecer resolverlos. */
   private async afterFailure(repo: Repo, error: unknown): Promise<void> {
-    const conflicts = await repo.git.getConflictedFiles().catch(() => []);
+    const conflicts = await repo.git.getConflictedFiles().catch(logged('Operations', repo.name, []));
     if (conflicts.length) {
       const RESOLVE = t('Resolve Conflicts');
       const choice = await vscode.window.showWarningMessage(

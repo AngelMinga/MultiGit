@@ -12,6 +12,7 @@ import type { MergeState, WebviewMessage } from './protocol';
 import { floatDialog } from './floating';
 import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from './webviewHtml';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 export class MergePanel implements vscode.Disposable {
   private static readonly open_ = new Map<string, MergePanel>();
@@ -29,7 +30,7 @@ export class MergePanel implements vscode.Disposable {
    * binario o ya no está en conflicto): entonces se usa el merge editor de VS Code.
    */
   static async open(extensionUri: vscode.Uri, manager: RepoManager, repo: Repo, filePath: string): Promise<boolean> {
-    const versions = await repo.git.conflictVersions(filePath).catch(() => undefined);
+    const versions = await repo.git.conflictVersions(filePath).catch(logged('Merge', repo.name, undefined));
     if (!versions) return false;
     const oursHunks = parseHunks(versions.oursDiff);
     const theirsHunks = parseHunks(versions.theirsDiff);

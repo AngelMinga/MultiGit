@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import type { RepoManager } from '../git/RepoManager';
 import { openMergeEditor } from './conflicts';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 const CONTEXT_KEY = 'multigit.activeFileConflicted';
 
@@ -44,7 +45,7 @@ export class ConflictNotice implements vscode.CodeLensProvider, vscode.Disposabl
           this.manager.all
             .filter((r) => (r.status?.changes.conflicted ?? 0) > 0)
             .map(async (r) => {
-              for (const f of await r.git.getConflictedFiles().catch(() => [])) next.add(path.normalize(path.join(r.root, f)));
+              for (const f of await r.git.getConflictedFiles().catch(logged('Conflict notice', r.name, []))) next.add(path.normalize(path.join(r.root, f)));
             }),
         );
         const changed = next.size !== this.files.size || [...next].some((f) => !this.files.has(f));

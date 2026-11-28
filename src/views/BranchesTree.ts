@@ -12,6 +12,7 @@ import type { Repo, RepoManager } from '../git/RepoManager';
 import { branchDecorationUri } from './BranchDecorations';
 import type { BranchRef, Scope } from './branchActions';
 import { t } from '../i18n';
+import { logError, logged } from '../log';
 
 type Section = 'local' | 'remote' | 'tags';
 export type ClickMode = 'actions' | 'filter' | 'navigate';
@@ -262,11 +263,12 @@ export class BranchesTree implements vscode.TreeDataProvider<BranchNode>, vscode
           try {
             const [branches, tags] = await Promise.all([
               repo.git.getBranches(),
-              this.options.showTags ? repo.git.listTags().catch(() => []) : Promise.resolve([]),
+              this.options.showTags ? repo.git.listTags().catch(logged('Branches: tags', repo.name, [])) : Promise.resolve([]),
             ]);
             map.set(repo, { branches, tags });
-          } catch {
+          } catch (error) {
             // el repo queda fuera del árbol
+            logError('Branches', repo.name, error);
           }
         }),
       );

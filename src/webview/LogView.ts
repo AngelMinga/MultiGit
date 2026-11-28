@@ -24,6 +24,7 @@ import { RebasePanel } from './RebasePanel';
 import { editMessage } from './MessagePanel';
 import { autosquashMessage, editPlan, historyBlocker, squashMessage, squashPlan, type HistoryAction, type HistoryInfo } from '../git/historyEdit';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 const PAGE_SIZE = 300;
 
@@ -215,10 +216,10 @@ export class LogView implements vscode.WebviewViewProvider, vscode.Disposable {
     this.stale = false;
     const repos = this.manager.all;
     const entries = await Promise.all(
-      repos.map(async (r) => [r, await r.git.getBranches().catch(() => ({ local: [], remote: [], remotes: [] }))] as const),
+      repos.map(async (r) => [r, await r.git.getBranches().catch(logged('Git Log: branches', r.name, { local: [], remote: [], remotes: [] }))] as const),
     );
     this.branches = new Map(entries);
-    this.tags = new Map(await Promise.all(repos.map(async (r) => [r, await r.git.listTags().catch(() => [])] as const)));
+    this.tags = new Map(await Promise.all(repos.map(async (r) => [r, await r.git.listTags().catch(logged('Git Log: tags', r.name, []))] as const)));
     this.remotes = new Map(await Promise.all(repos.map(async (r) => [r, await this.remoteOf(r)] as const)));
     this.signature = this.computeSignature();
     this.refsSignature = refsSignatureOf(repos.map((r) => this.branches.get(r)!));

@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import { GitService } from './GitService';
 import type { ChangedFile } from './parsers';
 import type { RepoManager } from './RepoManager';
+import { describeError, logError } from '../log';
 
 interface Query {
   root: string;
@@ -39,7 +40,8 @@ export class GitContentProvider implements vscode.TextDocumentContentProvider {
     const git = this.manager.allRepos.find((r) => r.root === root)?.git ?? new GitService(root);
     try {
       return await git.showFile(ref, filePath);
-    } catch {
+    } catch (error) {
+      logError('File at revision', path.basename(root), `${ref}:${filePath}: ${describeError(error)}`);
       return '';
     }
   }

@@ -8,6 +8,7 @@ import type { UpdateInfoState, WebviewMessage } from './protocol';
 import { floatDialog } from './floating';
 import { onWebviewMessage, postToWebview, renderWebviewHtml, webviewOptions } from './webviewHtml';
 import { t } from '../i18n';
+import { logged } from '../log';
 
 const MAX_COMMITS = 500;
 
@@ -45,7 +46,7 @@ export class UpdateInfoPanel implements vscode.Disposable {
     this.updated = updated;
     const repos = await Promise.all(
       updated.map(async (u) => {
-        const commits = await u.repo.git.logCommits([`${u.before}..${u.after}`], MAX_COMMITS + 1).catch(() => []);
+        const commits = await u.repo.git.logCommits([`${u.before}..${u.after}`], MAX_COMMITS + 1).catch(logged('Update Info', u.repo.name, []));
         return {
           id: u.repo.root,
           name: u.repo.name,

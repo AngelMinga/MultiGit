@@ -74,7 +74,7 @@ const of = <T extends HostMessage['type']>(type: T) => sent.filter((m): m is Ext
 const lastRows = (): LogRow[] => of('log/rows').at(-1)!.payload.rows;
 const subjects = () => lastRows().map((r) => r.subject);
 const hashOf = (repo: string, rev = 'HEAD') => ws.git(ws.repo(repo), 'rev-parse', rev);
-const filters = (f: Partial<LogFilters>) => send({ type: 'log/setFilters', payload: { ...EMPTY_FILTERS, ...f } as LogFilters });
+const filters = (f: Partial<LogFilters>) => send({ type: 'log/setFilters', payload: { ...EMPTY_FILTERS, ...f } });
 
 describe('LogView', () => {
   it('al estar listo envía los repos (rama, tags, color) y el log mezclado por fecha', async () => {

@@ -19,6 +19,7 @@ import {
   type ChangelistState,
 } from '../git/changelists';
 import { t } from '../i18n';
+import { logError } from '../log';
 
 export interface ChangesGrouping {
   repo: boolean;
@@ -151,7 +152,9 @@ export class ChangesTree implements vscode.TreeDataProvider<ChangeNode>, vscode.
           this.manager.all.map(async (repo) => {
             try {
               return (await repo.git.getChanges(this.grouping.showIgnored)).map((file) => ({ repo, file }));
-            } catch {
+            } catch (error) {
+              // El repo no sale en Changes: que quede constancia de por qué.
+              logError('Changes', repo.name, error);
               return [];
             }
           }),

@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/require-array-sort-compare": ["error", { "ignoreStringArrays": true }],
+    "typescript/no-unnecessary-type-assertion": "warn",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+
+    // Reglas pensadas para React Compiler (no se usa): aquí avisan de patrones correctos, como elegir
+    // el primer elemento al llegar los datos (setState en un efecto), contadores locales durante el
+    // render o la ref con el último valor.
+    "react/set-state-in-effect": "off",
+    "react/immutability": "off",
+    "react/refs": "off"
+  },
+  "overrides": [
+    {
+      // En los tests se ordena solo para comparar conjuntos: cualquier orden estable vale.
+      "files": ["test/**", "test-e2e/**"],
+      "rules": { "typescript/require-array-sort-compare": "off" }
+    }
+  ],
+  "ignorePatterns": ["dist/**", "out-e2e/**", "node_modules/**", ".vscode-test/**", "*.vsix"]
+}

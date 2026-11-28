@@ -53,10 +53,11 @@ jobs:
           git config --global user.email "ci@example.com"
           git config --global init.defaultBranch main
 
-      # Mismos controles que CI (typecheck, unitarios y e2e en un VS Code real): si fallan, no se publica nada.
-      - name: Typecheck and unit tests
+      # Mismos controles que CI (typecheck, lint, unitarios y e2e en un VS Code real): si fallan, no se publica nada.
+      - name: Typecheck, lint and unit tests
         run: |
           npm run typecheck
+          npm run lint
           npm test
 
       - name: Extension tests (e2e)

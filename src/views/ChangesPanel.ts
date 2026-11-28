@@ -74,7 +74,7 @@ export class ChangesPanel implements vscode.WebviewViewProvider, vscode.Disposab
   /** Nodo de un argumento de comando: el propio nodo, el contexto de una fila (`nodeId`) o nada. */
   resolve(arg: unknown): ChangeNode | undefined {
     if (!arg || typeof arg !== 'object') return undefined;
-    if ('nodeId' in arg && typeof (arg as { nodeId: unknown }).nodeId === 'string') return this.nodes.get((arg as { nodeId: string }).nodeId);
+    if ('nodeId' in arg && typeof arg.nodeId === 'string') return this.nodes.get((arg as { nodeId: string }).nodeId);
     if ('kind' in arg) return arg as ChangeNode;
     return undefined;
   }
@@ -119,7 +119,7 @@ export class ChangesPanel implements vscode.WebviewViewProvider, vscode.Disposab
       }
       case 'changes/click': {
         const node = this.nodes.get(message.payload.id);
-        const command = node && (await this.tree.getTreeItem(node)).command;
+        const command = node && this.tree.getTreeItem(node).command;
         if (command) await vscode.commands.executeCommand(command.command, ...(command.arguments ?? []));
         return;
       }
@@ -167,7 +167,7 @@ export class ChangesPanel implements vscode.WebviewViewProvider, vscode.Disposab
   }
 
   private async rowOf(node: ChangeNode): Promise<ChangesRow> {
-    const item = await this.tree.getTreeItem(node);
+    const item = this.tree.getTreeItem(node);
     const id = item.id ?? `${node.kind}:${Math.random()}`;
     this.nodes.set(id, node);
     const label = typeof item.label === 'string' ? item.label : (item.label?.label ?? '');
