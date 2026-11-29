@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.4
+
+- **Commit Checks sin falsos TODO**: un `TODO` dentro de una cadena (por ejemplo, una plantilla que tu
+  código genera, `"""… {/* TODO: $component */} …"""`) ya no avisa antes del commit; los de comentarios
+  (`// TODO`, `# TODO`) y el `TODO()` de Kotlin sí. Las marcas de conflicto y los secretos se siguen
+  buscando también dentro de las cadenas. Reconoce JS/TS, Kotlin, Java, Swift, Scala, Groovy, Dart, Go,
+  Rust, C/C++, C#, PHP, Python, Ruby y shell; en otros archivos avisa como antes.
+
 ## 0.25.3
 
 - **Smart Checkout no pierde tus cambios en silencio**: si el checkout fallaba y además no se podían

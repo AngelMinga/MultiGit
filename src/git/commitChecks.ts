@@ -17,6 +17,11 @@ export interface CheckFinding {
 export interface AddedLine {
   line: number;
   text: string;
+  /**
+   * La misma línea con el contenido de las cadenas en blanco (ver sourceStrings.ts): los TODO se buscan
+   * aquí, para no avisar de un "TODO" que es texto. Sin ella, se busca en `text`.
+   */
+  code?: string;
 }
 
 export interface ScanOptions {
@@ -26,6 +31,11 @@ export interface ScanOptions {
 }
 
 const TODO = /\b(TODO|FIXME|XXX)\b/;
+
+/** ¿Alguna línea tiene algo que parece un TODO? (para leer el archivo entero solo si hace falta) */
+export function mayHaveTodo(lines: readonly AddedLine[]): boolean {
+  return lines.some((l) => TODO.test(l.text));
+}
 const CONFLICT = /^(<{7}( |$)|={7}$|>{7}( |$))/;
 
 /** Patrones de secretos frecuentes. Se prefiere avisar de más (el usuario puede hacer commit igual). */
@@ -44,10 +54,10 @@ const SECRETS: ReadonlyArray<[string, RegExp]> = [
 /** Revisa las líneas añadidas de un archivo. */
 export function scanAddedLines(repo: string, path: string, lines: readonly AddedLine[], options: ScanOptions): CheckFinding[] {
   const out: CheckFinding[] = [];
-  for (const { line, text } of lines) {
+  for (const { line, text, code } of lines) {
     const short = text.trim().slice(0, 120);
     if (options.conflictMarkers && CONFLICT.test(text)) out.push({ kind: 'conflict', repo, path, line, text: short });
-    if (options.todo && TODO.test(text)) out.push({ kind: 'todo', repo, path, line, text: short });
+    if (options.todo && TODO.test(code ?? text)) out.push({ kind: 'todo', repo, path, line, text: short });
     if (options.secrets) {
       const hit = SECRETS.find(([, re]) => re.test(text));
       if (hit) out.push({ kind: 'secret', repo, path, line, text: `${hit[0]}: ${mask(short)}` });

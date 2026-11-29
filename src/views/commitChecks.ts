@@ -7,12 +7,14 @@ import {
   addedLinesByFile,
   allLines,
   formatSize,
+  mayHaveTodo,
   scanAddedLines,
   type AddedLine,
   type CheckFinding,
   type CheckKind,
 } from '../git/commitChecks';
 import { parseHunks } from '../git/hunks';
+import { blankStrings } from '../git/sourceStrings';
 import type { StatusFile } from '../git/changes';
 import type { Repo } from '../git/RepoManager';
 import type { PartialSelection } from './ChangesTree';
@@ -36,6 +38,19 @@ function settings() {
     secrets: c.get<boolean>('secrets', true),
     largeFileMB: c.get<number>('largeFileMB', 5),
   };
+}
+
+/** Pone en cada línea su versión con las cadenas en blanco (si el lenguaje se reconoce). */
+async function markStrings(abs: string, relPath: string, lines: AddedLine[]): Promise<void> {
+  const text = await fs.readFile(abs, 'utf8').catch(() => undefined);
+  if (text === undefined || text.length > READ_LIMIT) return;
+  const blanked = blankStrings(text, relPath);
+  if (!blanked) return;
+  for (const l of lines) {
+    const code = blanked[l.line - 1];
+    // Solo si es la misma línea (el disco pudo cambiar después del diff).
+    if (code !== undefined && code.length === l.text.length) l.code = code;
+  }
 }
 
 /** Revisa los archivos que van al commit. */
@@ -88,7 +103,11 @@ export async function runCommitChecks(targets: readonly CheckTarget[]): Promise<
           }
         }
       }
-      for (const [p, lines] of added) findings.push(...scanAddedLines(repo.name, p, lines, scan));
+      for (const [p, lines] of added) {
+        // Un "TODO" dentro de una cadena (texto que el código genera) no es una tarea pendiente.
+        if (scan.todo && mayHaveTodo(lines)) await markStrings(path.join(repo.root, p), p, lines);
+        findings.push(...scanAddedLines(repo.name, p, lines, scan));
+      }
     }),
   );
   const order: CheckKind[] = ['conflict', 'secret', 'error', 'large', 'warning', 'todo'];

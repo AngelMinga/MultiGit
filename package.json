@@ -2,7 +2,7 @@
   "name": "multigit",
   "displayName": "MultiGit",
   "description": "%extension.description%",
-  "version": "0.25.3",
+  "version": "0.25.4",
   "publisher": "angelminga-multigit",
   "license": "MIT",
   "repository": {
